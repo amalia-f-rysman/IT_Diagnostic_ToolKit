@@ -1,0 +1,169 @@
+import platform
+import socket
+import psutil
+import subprocess
+
+def disk_info():
+    print("\n=== Disk Information ===")
+
+    disk = psutil.disk_usage("C://")
+
+    total_space = disk.total / (1024 ** 3)
+    used_space = disk.used / (1024 ** 3)
+    free_space = disk.free / (1024 ** 3)
+
+    print("Total Space:" , f"{total_space:.2f} GB")
+    print("Used Space:" , f"{used_space:.2f} GB")
+    print("Free Space:" , f"{free_space:.2f} GB")
+    print("Disk Usage:" , f"{disk.percent:.2f}%")
+
+    if disk.percent >= 90:
+        print("Warning: Disk usage is above 90%. Consider freeing up space.")
+    elif disk.percent >= 75:
+        print("Warning: Disk usage is above 75%. Monitor disk space usage.")
+    else:
+        print("Disk usage is within normal limits.")
+
+
+def test_connection():
+    while True:
+        print("\n=== Connection Test ===")
+        print("1. Ping Test")
+        print("2. DNS Test")
+        print("3. Back to Main Menu")
+        choice = input("Select an option: ")
+
+        if choice == "1":
+            ping_test()
+        elif choice == "2":
+            dns_test()
+        elif choice == "3":
+            break
+        else:
+            print("Invalid option. Please select a valid option.")
+
+def dns_test():
+    domain = input("\nEnter a domain name: ").strip()
+
+    if not domain:
+        print("Invalid input. Please enter a valid domain name.")
+        return
+
+    try:
+        ip_address = socket.gethostbyname(domain)
+        print("\n=== DNS Test Result ===")
+        print("Status: Success")
+        print(f"Domain: {domain}")
+        print(f"IP Address: {ip_address}")
+    except socket.gaierror:
+        print(f"\n=== DNS Test Result ===")
+        print("Status: Failed - Unable to resolve domain name.")
+
+def ping_test():
+
+    destination = input("\nEnter an IP address or website: ").strip()
+
+    if not destination:
+        print("Invalid input. Please enter a valid IP address or website.")
+        return
+    try:
+        result = subprocess.run(["ping", "-n", "4", destination], capture_output=True, text=True, timeout = 15)
+
+        print("\n=== Ping Test Result ===")
+        print(result.stdout)
+
+        if result.returncode == 0:
+            print("Network connectivity test successful!")
+        else:
+            print("Network connectivity test failed!")
+    except subprocess.TimeoutExpired:
+        print("Ping test timed out. Please check your network connection and try again.")
+    except FileNotFoundError:
+        print("Ping command not found. Please ensure that the ping utility is available on your system.")
+
+def get_dns_servers():
+    result = subprocess.run(["ipconfig" , "/all"], capture_output=True, text=True)
+    dns_server = []
+    collecting = False
+
+    for line in result.stdout.splitlines():
+
+        if "DNS Servers" in line:
+            collecting = True
+
+            server = line.split(":" , 1)[-1].strip()
+            if server:
+                dns_server.append(server)
+
+        elif collecting:
+            if line.startswith(" "):
+                server = line.strip()
+                if server:
+                    dns_server.append(server)
+            else:
+                collecting = False
+
+    return dns_server
+
+def get_gateway():
+    result = subprocess.run(["ipconfig"], capture_output=True, text=True)
+    lines = result.stdout.splitlines()
+    for line in result.stdout.splitlines():
+     for line in lines:
+        if "Default Gateway" in line:
+            gateway = line.split(":")[-1].strip()
+            if gateway:
+                 return gateway
+
+def system_info():
+        print("\n=== System Information ===")
+
+        print("Operating System:" , platform.system())
+        print("OS version:" , platform.version())
+        print("Computer Name:" , platform.node())
+        print("Processer:" , platform.processor())
+        print("Achitecture:" , platform.machine())
+
+def network_info():
+        print("\n=== Network Information ===")
+
+        hostname = socket.gethostname()
+        print("Host Name:" , hostname)
+
+        interfaces = psutil.net_if_addrs()
+
+        for interface, addresses in interfaces.items():
+            for address in addresses:
+                if address.family == socket.AF_INET:
+                    print("\nInterface:" , interface)
+                    print("IP Address:" , address.address)
+                    print("Subnet Mask:" , address.netmask)
+        
+        print("\nDefault Gateway:" , get_gateway())
+        print("\nDNS Servers:" , get_dns_servers())
+
+
+while True :
+    print("\n=== IT DIAGNOSTIC TOOLKIT ===")
+    print(" 1. System Information")
+    print(" 2. Network Informtion")
+    print(" 3. Testing Connection")
+    print(" 4. Disk Information")
+    print(" 5. Exit")
+
+    choice = input("Select an option: ")
+
+    if choice == "1":
+        system_info()
+
+    elif choice == "2":
+        network_info()
+
+    elif choice == "3":
+        test_connection()
+
+    elif choice == "4":
+        disk_info()
+
+    elif choice == "5":
+        break
