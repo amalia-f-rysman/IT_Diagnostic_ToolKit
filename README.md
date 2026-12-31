@@ -1,2 +1,4 @@
 # IT_Diagnostic_ToolKit
-Toolkit containing system information, network information, connectivity connection test, and disk information.
+
+Diagnotsic toolkit containing basic IT functions for computer health.
+Tools include: system information, network information, connectivity connection tests, and disk information.
